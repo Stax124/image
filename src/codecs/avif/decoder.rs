@@ -16,13 +16,13 @@ use std::io::Read;
 use std::marker::PhantomData;
 
 use crate::codecs::avif::ycgco::{
-    ycgco420_to_rgba10, ycgco420_to_rgba12, ycgco420_to_rgba8, ycgco422_to_rgba10,
-    ycgco422_to_rgba12, ycgco422_to_rgba8, ycgco444_to_rgba10, ycgco444_to_rgba12,
-    ycgco444_to_rgba8,
+    ycgco420_to_rgba8, ycgco420_to_rgba10, ycgco420_to_rgba12, ycgco422_to_rgba8,
+    ycgco422_to_rgba10, ycgco422_to_rgba12, ycgco444_to_rgba8, ycgco444_to_rgba10,
+    ycgco444_to_rgba12,
 };
 use crate::codecs::avif::yuv::*;
 use dav1d::{PixelLayout, PlanarImageComponent};
-use mp4parse::{read_avif, ImageMirror, ImageRotation, ParseStrictness};
+use mp4parse::{ImageMirror, ImageRotation, ParseStrictness, read_avif};
 
 fn error_map<E: Into<Box<dyn Error + Send + Sync>>>(err: E) -> ImageError {
     ImageError::Decoding(DecodingError::new(ImageFormat::Avif.into(), err))
@@ -117,7 +117,7 @@ impl<R: Read> AvifDecoder<R> {
                         "Avif format does not support {} bit depth",
                         picture.bit_depth()
                     ),
-                )))
+                )));
             }
         };
         let rotation = ctx.image_rotation().map_err(error_map)?;
@@ -343,7 +343,7 @@ fn get_matrix(
         // For ex. `Chrome` always prefer Bt.709 even for SD content
         // However, nowadays standard should be Bt.709 for HD+ size otherwise Bt.601
         dav1d::pixel::MatrixCoefficients::Unspecified => {
-            Ok(YuvMatrixStrategy::KrKb(YuvStandardMatrix::Bt709))
+            Ok(YuvMatrixStrategy::KrKb(YuvStandardMatrix::Bt601))
         }
         dav1d::pixel::MatrixCoefficients::Reserved => Err(ImageError::Unsupported(
             UnsupportedError::from_format_and_kind(

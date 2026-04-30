@@ -2,7 +2,7 @@
 name = "image"
 # we are already working on 1.0.0 in git, but we're keeping the old version here
 # to make it easier to depend on git for testing
-version = "0.25.9"
+version = "0.25.8"
 edition = "2021"
 resolver = "2"
 # guard against accidentally publushing alpha releases:
@@ -40,7 +40,9 @@ all-features = true
 rustdoc-args = ["--cfg", "docsrs"]
 
 [dependencies]
-bytemuck = { version = "1.8.0", features = ["extern_crate_alloc"] } # includes cast_vec
+bytemuck = { version = "1.8.0", features = [
+    "extern_crate_alloc",
+] } # includes cast_vec
 byteorder-lite = "0.1.0"
 moxcms = { version = "0.8.0", default-features = false, features = [
     "avx_shaper_fixed_point_paths",
@@ -83,7 +85,22 @@ walkdir = "2.5.0"
 default = ["rayon", "default-formats"]
 
 # Format features
-default-formats = ["avif", "bmp", "exr", "ff", "gif", "hdr", "ico", "jpeg", "png", "pnm", "qoi", "tga", "tiff", "webp"]
+default-formats = [
+    "avif",
+    "bmp",
+    "exr",
+    "ff",
+    "gif",
+    "hdr",
+    "ico",
+    "jpeg",
+    "png",
+    "pnm",
+    "qoi",
+    "tga",
+    "tiff",
+    "webp",
+]
 avif = ["dep:ravif", "dep:rgb"]
 bmp = []
 exr = ["dep:exr"]
@@ -102,11 +119,18 @@ webp = ["dep:image-webp"]
 # Other features
 # TODO: add pic-scale-safe rayon in the next breaking release,
 # see https://github.com/image-rs/image/pull/2639#discussion_r2508356543
-rayon = ["dep:rayon", "ravif?/threading", "exr?/rayon"] # Enables multi-threading
-nasm = ["ravif?/asm"] # Enables use of nasm by rav1e (requires nasm to be installed)
+rayon = [
+    "dep:rayon",
+    "ravif?/threading",
+    "exr?/rayon",
+] # Enables multi-threading
+nasm = [
+    "ravif?/asm",
+] # Enables use of nasm by rav1e (requires nasm to be installed)
 color_quant = ["dep:color_quant"] # Enables color quantization
 avif-native = ["dep:mp4parse", "dep:dav1d"] # Enable native dependency libdav1d
-benchmarks = [] # Build some inline benchmarks. Useful only during development (requires nightly Rust)
+benchmarks = [
+] # Build some inline benchmarks. Useful only during development (requires nightly Rust)
 serde = ["dep:serde"]
 
 [[example]]
